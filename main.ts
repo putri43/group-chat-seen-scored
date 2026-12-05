@@ -12,15 +12,16 @@ mkdirSync(outDir, { recursive: true });
 const outPath = join(outDir, "entry.txt");
 writeFileSync(outPath, NAME, "utf8");
 
-const back = readFileSync(outPath, "utf8");
-if (back !== NAME) {
-  throw new Error("entry.txt round-trip mismatch");
+const back = readFileSync(outPath);
+if (Buffer.compare(back, Buffer.from(NAME, "utf8")) !== 0) {
+  throw new Error("entry.txt byte mismatch");
 }
-const len = [...back].length;
+const backStr = back.toString("utf8");
+const len = [...backStr].length;
 if (len < 1 || len > 140) {
   throw new Error(`entry length ${len} outside the 1-140 char gate`);
 }
-if (back.trim().length === 0) {
+if (backStr.trim().length === 0) {
   throw new Error("entry is only whitespace");
 }
 console.log(`wrote ${len} chars to ${outPath}`);
